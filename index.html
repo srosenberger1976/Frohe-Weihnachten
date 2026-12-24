@@ -241,7 +241,7 @@
   .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
     justify-content: center;
     margin-bottom: 24px;
   }
@@ -250,8 +250,8 @@
     background: linear-gradient(135deg, #d32f2f, #b71c1c);
     color: #fff;
     border: 2px solid #ffd700;
-    padding: 13px 22px;
-    font-size: 1rem;
+    padding: 13px 20px;
+    font-size: 0.98rem;
     font-weight: 700;
     border-radius: 12px;
     cursor: pointer;
@@ -275,6 +275,21 @@
 
   button.secondary:hover {
     background: linear-gradient(135deg, #388e3c, #2e7d32);
+  }
+
+  button.music-btn {
+    background: linear-gradient(135deg, #f57c00, #e65100);
+    animation: pulseMusic 2.2s infinite;
+  }
+
+  button.music-btn.playing {
+    background: linear-gradient(135deg, #00897b, #004d40);
+    animation: none;
+  }
+
+  @keyframes pulseMusic {
+    0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.4); }
+    50% { box-shadow: 0 0 22px rgba(255, 215, 0, 0.9); }
   }
 
   /* Bingo / Ausreden-Box */
@@ -362,13 +377,14 @@
     </div>
 
     <div class="controls">
-      <button onclick="generateExcuse()">🎲 Termin-Ausrede &amp; Spruch ziehen</button>
-      <button class="secondary" onclick="toggleGluhwein()">🍷 Glühwein-Pegel erhöhen (<span id="pegel">0</span>)</button>
-      <button onclick="spawnParty()">🎉 Eskalation &amp; Leckerli-Regen</button>
+      <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 Jingle Bells (Wau-Remix) AN</button>
+      <button onclick="generateExcuse()">🎲 Termin-Ausrede ziehen</button>
+      <button class="secondary" onclick="toggleGluhwein()">🍷 Glühwein-Pegel (<span id="pegel">0</span>)</button>
+      <button onclick="spawnParty()">🎉 Eskalation &amp; Leckerli</button>
     </div>
 
     <div class="output-box" id="output">
-      Klick auf einen Button – schneller als Mex bei einer offenen Wurstpackung!
+      Mach erstmal die Weihnachtsmusik an – schneller als Mex bei einer offenen Wurstpackung!
     </div>
   </div>
 
@@ -387,7 +403,7 @@
   }
 
   // Schneeflocken generieren
-  const snowSymbols = ['❄', '❅', '❆', '✨', '🐾'];
+  const snowSymbols = ['❄', '❅', '❆', '✨', '🐾', '🎵'];
   function createSnowflake() {
     const flake = document.createElement('div');
     flake.className = 'snowflake';
@@ -401,6 +417,127 @@
     setTimeout(() => flake.remove(), duration * 1000);
   }
   setInterval(createSnowflake, 220);
+
+  // ==========================================
+  // LUSTIGE WEIHNACHTSMUSIK (WEB AUDIO API)
+  // ==========================================
+  let audioCtx = null;
+  let isPlaying = false;
+  let melodyTimer = null;
+  let noteIndex = 0;
+  let tempoMultiplier = 1.0;
+
+  // Jingle Bells Melodie + lustige "Wau/Boing"-Einwürfe für Mex
+  const notes = {
+    'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+    'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+  };
+
+  // [Note, Dauer in ms, Typ ('bell', 'bass', 'bark')]
+  const jingleBells = [
+    ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 440, 'bell'],
+    ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 440, 'bell'],
+    ['E4', 220, 'bell'], ['G4', 220, 'bell'], ['C4', 300, 'bell'], ['D4', 150, 'bell'], ['E4', 650, 'bell'],
+    ['BARK', 250, 'bark'],
+    ['F4', 220, 'bell'], ['F4', 220, 'bell'], ['F4', 300, 'bell'], ['F4', 150, 'bell'],
+    ['F4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 120, 'bell'], ['E4', 120, 'bell'],
+    ['E4', 220, 'bell'], ['D4', 220, 'bell'], ['D4', 220, 'bell'], ['E4', 220, 'bell'], ['D4', 420, 'bell'], ['G4', 450, 'bell'],
+    ['BARK2', 300, 'bark'],
+    ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 440, 'bell'],
+    ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 440, 'bell'],
+    ['E4', 220, 'bell'], ['G4', 220, 'bell'], ['C4', 300, 'bell'], ['D4', 150, 'bell'], ['E4', 650, 'bell'],
+    ['F4', 220, 'bell'], ['F4', 220, 'bell'], ['F4', 300, 'bell'], ['F4', 150, 'bell'],
+    ['F4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 220, 'bell'], ['E4', 120, 'bell'], ['E4', 120, 'bell'],
+    ['G4', 220, 'bell'], ['G4', 220, 'bell'], ['F4', 220, 'bell'], ['D4', 220, 'bell'], ['C4', 700, 'bell'],
+    ['BARK', 200, 'bark'], ['BARK2', 350, 'bark']
+  ];
+
+  function playNote(note, duration, type) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    if (type === 'bark') {
+      // Lustiges Hunde-Wuff / Quietsch-Geräusch für Mex
+      osc.type = 'sawtooth';
+      const startFreq = note === 'BARK' ? 280 : 340;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(startFreq * 1.6, now + 0.06);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+      return;
+    }
+
+    // Fröhlicher Glöckchen- / Chiptune-Sound (mit leichtem Glühwein-Eiern ab Pegel 3)
+    osc.type = 'triangle';
+    let freq = notes[note] || 440;
+    if (pegel >= 3) {
+      freq += (Math.random() - 0.5) * 35; // Eiert lustig im Glühwein-Modus!
+    }
+
+    osc.frequency.setValueAtTime(freq, now);
+
+    // Zweiter Oberton für Glöckchen-Klang
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (duration / 1000) * 0.95);
+
+    osc.connect(gain);
+    osc2.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + duration / 1000);
+    osc2.stop(now + duration / 1000);
+  }
+
+  function stepMelody() {
+    if (!isPlaying) return;
+    const [note, duration, type] = jingleBells[noteIndex];
+    const adjustedDuration = duration / tempoMultiplier;
+    playNote(note, adjustedDuration, type);
+
+    noteIndex = (noteIndex + 1) % jingleBells.length;
+    melodyTimer = setTimeout(stepMelody, adjustedDuration + 35);
+  }
+
+  function toggleMusic() {
+    const btn = document.getElementById('musicBtn');
+    const output = document.getElementById('output');
+
+    if (!isPlaying) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isPlaying = true;
+      btn.textContent = "🔇 Musik AUS (Ohren schonen)";
+      btn.classList.add('playing');
+      output.textContent = "🎶 Jingle Bells im Spezial-Wau-Remix läuft! Mex bellt schon im Takt mit! 🐶🎵";
+      launchEmojis(['🎵', '🎶', '🐶', '🔔'], 10);
+      stepMelody();
+    } else {
+      isPlaying = false;
+      clearTimeout(melodyTimer);
+      btn.textContent = "🎵 Jingle Bells (Wau-Remix) AN";
+      btn.classList.remove('playing');
+      output.textContent = "🤫 Ruhe im Karton! (Zum Weiterfeiern einfach wieder anschalten)";
+    }
+  }
 
   // Sprüche & Ausreden speziell zugeschnitten
   const quotes = [
@@ -433,18 +570,24 @@
     const output = document.getElementById('output');
 
     if (pegel === 1) {
+      tempoMultiplier = 1.1;
       output.textContent = "🍷 1. Tasse Glühwein: Plötzlich klingt „Lass uns nächste Woche treffen“ total realistisch.";
     } else if (pegel === 2) {
+      tempoMultiplier = 1.25;
       output.textContent = "🍷🍷 2. Tasse Glühwein: Moldo, Thorsten und Mex planen schon das große Sommerfest!";
     } else if (pegel >= 3) {
+      tempoMultiplier = 1.4;
       document.body.classList.add('drunk-mode');
-      output.textContent = "🥴 Pegel " + pegel + ": Die Karte wackelt? Nein, Mex wedelt nur zu stark mit dem Schwanz! (Zum Resetten neu laden)";
+      output.textContent = "🥴 Pegel " + pegel + ": Die Karte wackelt und die Musik eiert? Das ist nur Vorfreude auf Sabine & Silke!";
     }
     launchEmojis(['🍷', '🥂', '🐕'], 6);
   }
 
   // Party / Eskalation
   function spawnParty() {
+    if (!isPlaying) {
+      toggleMusic();
+    }
     const output = document.getElementById('output');
     output.textContent = "🎅 HO HO HO! Frohes Fest von Diana, David & den Rosenbergers an Moldo, Mex, Sabine, Silke & Thorsten! 🦴🥂✨";
     launchEmojis(['🎅', '🐶', '🦴', '🐾', '🎄', '🎁', '🥂', '🎉'], 28);
@@ -452,6 +595,9 @@
 
   // Santa Klick
   document.getElementById('santa').addEventListener('click', () => {
+    if (audioCtx && audioCtx.state === 'running') {
+      playNote('BARK', 200, 'bark');
+    }
     launchEmojis(['🐶', '🦴', '🐾', '❤️'], 14);
   });
 
