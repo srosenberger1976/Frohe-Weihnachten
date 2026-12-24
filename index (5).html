@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FROHE WEIHNACHTEN - DieRosenbergers</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1b3b2b 0%, #0d1f16 60%, #07110c 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  /* Lichterkette oben */
+  .lights {
+    position: fixed;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .bulb {
+    width: 18px;
+    height: 28px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: #ff3b3b;
+    box-shadow: 0 0 15px #ff3b3b, 0 0 30px #ff3b3b;
+    animation: blink 1.4s infinite alternate;
+    position: relative;
+  }
+
+  .bulb::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 5px;
+    width: 8px;
+    height: 8px;
+    background: #222;
+    border-radius: 2px;
+  }
+
+  .bulb:nth-child(2n) {
+    background: #ffd700;
+    box-shadow: 0 0 15px #ffd700, 0 0 30px #ffd700;
+    animation-delay: 0.4s;
+  }
+
+  .bulb:nth-child(3n) {
+    background: #00e5ff;
+    box-shadow: 0 0 15px #00e5ff, 0 0 30px #00e5ff;
+    animation-delay: 0.8s;
+  }
+
+  .bulb:nth-child(4n) {
+    background: #4cd964;
+    box-shadow: 0 0 15px #4cd964, 0 0 30px #4cd964;
+    animation-delay: 1.1s;
+  }
+
+  @keyframes blink {
+    0% { opacity: 0.35; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* Schneeflocken */
+  .snowflake {
+    position: fixed;
+    top: -20px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    z-index: 1;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  /* Hauptkarte */
+  .card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid rgba(255, 215, 0, 0.35);
+    border-radius: 24px;
+    max-width: 740px;
+    width: 100%;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 215, 0, 0.15);
+    z-index: 5;
+    position: relative;
+    margin-top: 30px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #d32f2f;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 16px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.5);
+    animation: wiggle 2.5s infinite;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(45deg, #ffd700, #fff8dc, #ffae00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 15px rgba(255, 215, 0, 0.25);
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+    color: #e0f2e9;
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+
+  .vip-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .vip-tag {
+    background: rgba(255, 215, 0, 0.16);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    color: #ffd700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .vip-tag.dog-vip {
+    background: rgba(211, 47, 47, 0.35);
+    border-color: #ffd700;
+    color: #fff8dc;
+  }
+
+  .santa-stage {
+    font-size: 4.5rem;
+    margin: 10px 0 22px;
+    display: inline-block;
+    cursor: pointer;
+    transition: transform 0.2s;
+    animation: bounce 2s infinite ease-in-out;
+  }
+
+  .santa-stage:hover {
+    transform: scale(1.2) rotate(10deg);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .message-box {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 28px;
+    line-height: 1.65;
+    font-size: 1.08rem;
+    color: #f3f7f4;
+    border-left: 4px solid #ffd700;
+    text-align: left;
+  }
+
+  .message-box p + p {
+    margin-top: 12px;
+  }
+
+  .highlight {
+    color: #ffd700;
+    font-weight: 700;
+  }
+
+  .signature-block {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 215, 0, 0.35);
+    text-align: right;
+  }
+
+  .signature-names {
+    font-size: 1.05rem;
+    color: #e0f2e9;
+    margin-bottom: 4px;
+  }
+
+  .signature-family {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(45deg, #ffd700, #fff8dc, #ffae00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Interaktive Buttons */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #d32f2f, #b71c1c);
+    color: #fff;
+    border: 2px solid #ffd700;
+    padding: 13px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
+  }
+
+  button:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+    background: linear-gradient(135deg, #e53935, #c62828);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button.secondary {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  }
+
+  button.secondary:hover {
+    background: linear-gradient(135deg, #388e3c, #2e7d32);
+  }
+
+  /* Bingo / Ausreden-Box */
+  .output-box {
+    min-height: 82px;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px dashed #ffd700;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: #fff8dc;
+    transition: all 0.3s ease;
+  }
+
+  /* Fliegende Emojis */
+  .flying-emoji {
+    position: fixed;
+    font-size: 2.2rem;
+    pointer-events: none;
+    z-index: 999;
+    animation: flyUp 1.8s ease-out forwards;
+  }
+
+  @keyframes flyUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.8) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-280px) scale(1.6) rotate(45deg); }
+  }
+
+  /* Glühwein-Modus */
+  body.drunk-mode .card {
+    animation: wobbleCard 1.2s infinite ease-in-out;
+    filter: hue-rotate(25deg);
+  }
+
+  @keyframes wobbleCard {
+    0%, 100% { transform: rotate(-1.5deg) skewX(-1deg); }
+    50% { transform: rotate(1.5deg) skewX(1deg); }
+  }
+
+  footer {
+    margin-top: 24px;
+    font-size: 0.9rem;
+    color: #9ab8a8;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Lichterkette -->
+  <div class="lights" id="lights"></div>
+
+  <div class="card">
+    <div class="badge">⚠️ Eilmeldung an die Sippe ⚠️</div>
+    <h1>FROHE WEIHNACHTEN!</h1>
+    <div class="subtitle">An meine allerliebste bucklige Verwandtschaft 🎄</div>
+
+    <div class="vip-list">
+      <span class="vip-tag">👑 Schwager Moldo</span>
+      <span class="vip-tag dog-vip">🐕 Chef-Hund Mex</span>
+      <span class="vip-tag">✨ Frau Sabine</span>
+      <span class="vip-tag">💫 Schwägerin Silke</span>
+      <span class="vip-tag">🍻 Schwager Thorsten</span>
+    </div>
+
+    <div class="santa-stage" id="santa" title="Klick mich!">🎅🐶🍷</div>
+
+    <div class="message-box">
+      <p>Liebe Familie (und natürlich ganz besonders <span class="highlight">Mex, Moldos treuer Vierbeiner</span>),</p>
+      <p>alle Jahre wieder kommt nicht nur das Christuskind, sondern auch die Erkenntnis: <span class="highlight">Wenn wir Glück haben, treffen wir uns mal!</span> Bis dieses Wunder der Terminplanung wahr wird, schicken wir euch schon mal digitale Festtagsgrüße – und ein extra dickes Leckerli für Mex!</p>
+      <p>Damit unser nächstes Zusammentreffen – wann auch immer die Sterne günstig stehen – ohne größere Schäden abläuft, gelten vorab schon mal die <span class="highlight">3 Goldenen Weihnachtsregeln</span>:</p>
+      <p>
+        1. Niemand fragt, warum wir uns schon wieder so ewig nicht gesehen haben.<br>
+        2. <span class="highlight">Mex</span> bekommt zuerst seine Weihnachtswurst, erst danach sind die Zweibeiner dran.<br>
+        3. Wer zuerst „Wir müssen uns unbedingt mal wieder treffen!“ sagt, zahlt die nächste Runde.
+      </p>
+      <div class="signature-block">
+        <div class="signature-names">Herzliche Weihnachtsgrüße (und Pfoten-Grüße an Mex!) – auch von meiner Frau <span class="highlight">Diana</span> &amp; Sohn <span class="highlight">David</span>!</div>
+        <div class="signature-family">🎄 DieRosenbergers 🎄</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button onclick="generateExcuse()">🎲 Termin-Ausrede &amp; Spruch ziehen</button>
+      <button class="secondary" onclick="toggleGluhwein()">🍷 Glühwein-Pegel erhöhen (<span id="pegel">0</span>)</button>
+      <button onclick="spawnParty()">🎉 Eskalation &amp; Leckerli-Regen</button>
+    </div>
+
+    <div class="output-box" id="output">
+      Klick auf einen Button – schneller als Mex bei einer offenen Wurstpackung!
+    </div>
+  </div>
+
+  <footer>
+    Mit viel Liebe (und einem extra Knochen für Mex) von den Rosenbergers ❤️🐾
+  </footer>
+
+<script>
+  // Lichterkette generieren
+  const lightsContainer = document.getElementById('lights');
+  const bulbCount = Math.floor(window.innerWidth / 45);
+  for (let i = 0; i < bulbCount; i++) {
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    lightsContainer.appendChild(bulb);
+  }
+
+  // Schneeflocken generieren
+  const snowSymbols = ['❄', '❅', '❆', '✨', '🐾'];
+  function createSnowflake() {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = snowSymbols[Math.floor(Math.random() * snowSymbols.length)];
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.fontSize = (Math.random() * 14 + 10) + 'px';
+    flake.style.opacity = Math.random() * 0.7 + 0.3;
+    const duration = Math.random() * 5 + 5;
+    flake.style.animationDuration = duration + 's';
+    document.body.appendChild(flake);
+    setTimeout(() => flake.remove(), duration * 1000);
+  }
+  setInterval(createSnowflake, 220);
+
+  // Sprüche & Ausreden speziell zugeschnitten
+  const quotes = [
+    "„Wir müssen uns unbedingt mal wieder treffen!“ – Sogar Mex verdreht bei dem Satz schon die Augen.",
+    "Notfall-Ausrede für Sabine & Silke: „Der Kalender klemmt gerade zwischen Ostern und Weihnachten.“",
+    "Eilmeldung für Moldo & Thorsten: Mex hat entschieden – das nächste Treffen findet nur statt, wenn genug Leckerlis da sind!",
+    "Diana und David bestätigen offiziell: Kalorien zählen an Weihnachten weder für Menschen noch für Mex!",
+    "Überlebens-Tipp von den Rosenbergers: Immer ein volles Glas in der Hand halten, dann muss man weder spülen noch Gassi gehen.",
+    "„Wenn wir Glück haben, treffen wir uns mal!“ – Klingt nach einem soliden Plan für 2027, 2028 oder 2029.",
+    "Falls jemand fragt, wer in der Verwandtschaft am besten hört: Ganz klar Mex (wenn es raschelt).",
+    "Wissenschaftlich bewiesen: Ein spontanes Treffen mit Moldo, Mex, Sabine, Silke und Thorsten ist seltener als ein Sechser im Lotto."
+  ];
+
+  function generateExcuse() {
+    const output = document.getElementById('output');
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    output.style.transform = 'scale(0.96)';
+    setTimeout(() => {
+      output.textContent = randomQuote;
+      output.style.transform = 'scale(1)';
+    }, 120);
+    launchEmojis(['🎄', '😂', '🦴', '🐶'], 8);
+  }
+
+  // Glühwein-Modus
+  let pegel = 0;
+  function toggleGluhwein() {
+    pegel++;
+    document.getElementById('pegel').textContent = pegel;
+    const output = document.getElementById('output');
+
+    if (pegel === 1) {
+      output.textContent = "🍷 1. Tasse Glühwein: Plötzlich klingt „Lass uns nächste Woche treffen“ total realistisch.";
+    } else if (pegel === 2) {
+      output.textContent = "🍷🍷 2. Tasse Glühwein: Moldo, Thorsten und Mex planen schon das große Sommerfest!";
+    } else if (pegel >= 3) {
+      document.body.classList.add('drunk-mode');
+      output.textContent = "🥴 Pegel " + pegel + ": Die Karte wackelt? Nein, Mex wedelt nur zu stark mit dem Schwanz! (Zum Resetten neu laden)";
+    }
+    launchEmojis(['🍷', '🥂', '🐕'], 6);
+  }
+
+  // Party / Eskalation
+  function spawnParty() {
+    const output = document.getElementById('output');
+    output.textContent = "🎅 HO HO HO! Frohes Fest von Diana, David & den Rosenbergers an Moldo, Mex, Sabine, Silke & Thorsten! 🦴🥂✨";
+    launchEmojis(['🎅', '🐶', '🦴', '🐾', '🎄', '🎁', '🥂', '🎉'], 28);
+  }
+
+  // Santa Klick
+  document.getElementById('santa').addEventListener('click', () => {
+    launchEmojis(['🐶', '🦴', '🐾', '❤️'], 14);
+  });
+
+  function launchEmojis(emojiList, count) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'flying-emoji';
+        el.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+        el.style.left = (Math.random() * 80 + 10) + 'vw';
+        el.style.top = (Math.random() * 40 + 50) + 'vh';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }, i * 60);
+    }
+  }
+</script>
+</body>
+</html>
